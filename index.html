@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Instagram Score System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E0E10;
+    --bg-soft: #161618;
+    --card: #1B1B1E;
+    --line: #2A2A2E;
+    --text: #FAFAF7;
+    --muted: #8A8A90;
+    --neg: #FF4D67;
+    --pos: #B5A8FF;
+    --accent: #FF4D67;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .byline{
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .byline strong{
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .follow-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: var(--text);
+    color: var(--bg);
+    text-decoration:none;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    transition: transform 0.15s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .follow-btn:hover{
+    background: var(--accent);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .follow-btn svg{ width:14px; height:14px; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 8px 0 56px;
+  }
+
+  .eyebrow{
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  h1{
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.08;
+    margin-bottom: 22px;
+  }
+
+  h1 .grad{
+    background: linear-gradient(90deg, var(--neg), var(--pos));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lede{
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 56ch;
+  }
+
+  .score-strip{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-top: 32px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .pip{
+    width:40px; height:8px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+  .pip.lit{ background: var(--pos); }
+  .pip.lit.warn{ background: var(--accent); }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{
+    margin-bottom: 56px;
+  }
+
+  .section-head{
+    display:flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .section-num{
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .section h2{
+    font-size: 26px;
+  }
+
+  .section-sub{
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px 0 28px;
+    max-width: 58ch;
+  }
+
+  /* ---------- TABLE ---------- */
+  .score-table{
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .row{
+    display:grid;
+    grid-template-columns: 1.3fr 1.7fr 0.9fr;
+    gap: 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+
+  .row:last-child{ border-bottom: none; }
+
+  .row.head{
+    background: var(--bg-soft);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 12px 18px;
+  }
+
+  .row:not(.head):hover{
+    background: var(--bg-soft);
+  }
+
+  .factor{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .detail{
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .detail .pos-txt{ color: var(--pos); }
+  .detail .neg-txt{ color: var(--neg); }
+
+  .impact{
+    display:flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .impact-label{
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .impact-bar-track{
+    width: 80px;
+    height: 5px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow:hidden;
+    position: relative;
+  }
+
+  .impact-bar{
+    position:absolute;
+    top:0; bottom:0;
+    border-radius: 3px;
+  }
+
+  .impact-bar.neg{ background: var(--neg); right: 50%; }
+  .impact-bar.pos{ background: var(--pos); left: 50%; }
+
+  /* mobile */
+  @media (max-width: 620px){
+    .row{
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .row.head{ display:none; }
+    .impact{
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+      width: 100%;
+    }
+    .impact-bar-track{ width: 100px; }
+  }
+
+  /* ---------- CHECKLIST ---------- */
+  .checklist{
+    display:flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .check-item{
+    display:flex;
+    gap: 16px;
+    align-items:flex-start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .check-rank{
+    font-family:'Fraunces', serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--pos);
+    min-width: 28px;
+  }
+
+  .check-body strong{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15.5px;
+    display:block;
+    margin-bottom: 4px;
+  }
+
+  .check-body span{
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ---------- FOOTER CTA ---------- */
+  .cta{
+    text-align:center;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 48px 32px;
+    background: linear-gradient(160deg, var(--card), var(--bg-soft));
+  }
+
+  .cta h2{
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+
+  .cta p{
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 26px;
+    max-width: 44ch;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .cta .follow-btn{
+    padding: 13px 28px;
+    font-size: 14px;
+  }
+
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 40px;
+    letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="byline">A FREE GUIDE BY <strong>@raashikaaaaaa</strong></div>
+    <a class="follow-btn" href="https://www.instagram.com/raashikaaaaaa/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+      Follow on Instagram
+    </a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">The Hidden Algorithm</div>
+    <h1>Your account has a <span class="grad">score</span>.<br>This is everything that moves it.</h1>
+    <p class="lede">
+      Every account on Instagram is scored — and that score decides your test pool, your reach, and whether your content ever leaves your follower base. Below is the full breakdown: every factor IG tracks, what hurts your score, what helps it, and roughly by how much.
+    </p>
+    <div class="score-strip">
+      <span>Low score</span>
+      <div class="pip lit warn"></div>
+      <div class="pip lit warn"></div>
+      <div class="pip"></div>
+      <div class="pip lit"></div>
+      <div class="pip lit"></div>
+      <span>High score</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>The 10 factors</h2>
+    </div>
+    <p class="section-sub">
+      Each row affects your score — some pull it down, some push it up. The bar shows roughly how strong the effect is.
+    </p>
+
+    <div class="score-table">
+      <div class="row head">
+        <div>Factor</div>
+        <div>What hurts vs. helps</div>
+        <div style="text-align:right">Impact</div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Hour-1 retention</div>
+        <div class="detail">
+          <span class="neg-txt">&lt;50% watch past 3s</span> → test pool stalls<br>
+          <span class="pos-txt">65%+ watch 3s+</span> → unlocks next wave
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--neg)">High</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:38%"></div><div class="impact-bar pos" style="width:34%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Non-follower reach</div>
+        <div class="detail">
+          <span class="neg-txt">&gt;50% views from followers</span> → IG won't push further<br>
+          <span class="pos-txt">60%+ from non-followers</span> + 6s avg watch → expands
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--pos)">High</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:30%"></div><div class="impact-bar pos" style="width:40%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Posting consistency</div>
+        <div class="detail">
+          <span class="neg-txt">3+ day gaps / &lt;3 posts a week</span> → inactivity flag<br>
+          <span class="pos-txt">4-7 posts/week, 1-2 daily, no gaps</span> → steady score gains
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--neg)">Med-High</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:32%"></div><div class="impact-bar pos" style="width:24%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Engagement depth</div>
+        <div class="detail">
+          <span class="neg-txt">Likes only, &lt;0.5% saves/shares</span> → low value signal<br>
+          <span class="pos-txt">Saves+shares &gt;2% of views</span>, replies → high value signal
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--pos)">Medium</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:12%"></div><div class="impact-bar pos" style="width:30%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Completion rate</div>
+        <div class="detail">
+          <span class="neg-txt">&lt;10% finish the reel</span> → reach capped<br>
+          <span class="pos-txt">20%+ watch 90%+</span> → strong push signal
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--pos)">Medium</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:16%"></div><div class="impact-bar pos" style="width:35%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Underperforming reels left live</div>
+        <div class="detail">
+          <span class="neg-txt">Sub-1k / below-average reels left &gt;24hrs</span> → drags score daily<br>
+          <span class="pos-txt">Archived within 24hrs</span> → 0 ongoing penalty
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--neg)">Medium</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:15%"></div><div class="impact-bar pos" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Profile actions</div>
+        <div class="detail">
+          <span class="neg-txt">&lt;3% tap profile/link</span> → low intent signal<br>
+          <span class="pos-txt">3%+ tap profile or link</span> → strong intent signal
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--pos)">Low-Med</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:10%"></div><div class="impact-bar pos" style="width:20%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Account hygiene</div>
+        <div class="detail">
+          <span class="neg-txt">Erratic deletes, guideline strikes</span> → instability flag<br>
+          <span class="pos-txt">Clean history, archive flops fast, 0 strikes</span> → trust signal
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--neg)">Low-Med</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:25%"></div><div class="impact-bar pos" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Content velocity</div>
+        <div class="detail">
+          <span class="neg-txt">Sporadic posting bursts</span> → no compounding bonus<br>
+          <span class="pos-txt">1x daily for 14+ days straight</span> → cumulative score bonus
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--pos)">Low</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:0%"></div><div class="impact-bar pos" style="width:15%"></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="factor">Negative signals</div>
+        <div class="detail">
+          <span class="neg-txt">High "Not Interested" taps / reports</span> → strong suppression<br>
+          <span class="pos-txt">Low negative-feedback rate</span> → no penalty
+        </div>
+        <div class="impact">
+          <div class="impact-label" style="color:var(--neg)">High</div>
+          <div class="impact-bar-track"><div class="impact-bar neg" style="width:45%"></div><div class="impact-bar pos" style="width:0%"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>Fix these first</h2>
+    </div>
+    <p class="section-sub">
+      You don't need to fix all 10 at once. Start here — these give the fastest, most noticeable score recovery.
+    </p>
+
+    <div class="checklist">
+      <div class="check-item">
+        <div class="check-rank">1</div>
+        <div class="check-body">
+          <strong>Archive underperformers within 24 hours</strong>
+          <span>Any reel sitting well below your average — under 1k views or otherwise flopping — keeps pulling your score down every day it stays live. Archive it, don't delete it.</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-rank">2</div>
+        <div class="check-body">
+          <strong>Close the gaps in your posting</strong>
+          <span>A 3-4 day gap signals an inactive account. Aim for 1-2 posts a day, or at minimum no gap longer than a day or two — small consistent posts beat sporadic big swings.</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-rank">3</div>
+        <div class="check-body">
+          <strong>Use Trial Reels to test outside your follower base</strong>
+          <span>If over half your views come from your own followers, Instagram won't expand the reel further. Trial reels get shown to a fresh non-follower pool first — use them to test what actually works outside your circle.</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-rank">4</div>
+        <div class="check-body">
+          <strong>Build for saves and shares, not just likes</strong>
+          <span>Likes barely move your score. Give clear value (a tip, a framework, something worth saving) or make it relatable enough that people send it to a friend — that's what tells Instagram your content is worth pushing.</span>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-rank">5</div>
+        <div class="check-body">
+          <strong>Protect your hour-1 retention</strong>
+          <span>Your first 60 minutes decide your test pool outcome. Post when your audience is actually online, and make sure your first 3 seconds hold attention — this is the gate everything else passes through.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Want more breakdowns like this?</h2>
+    <p>I post about the algorithm, growth systems, and what's actually working right now — follow along so you don't miss the next one.</p>
+    <a class="follow-btn" href="https://www.instagram.com/raashikaaaaaa/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+      @raashikaaaaaa
+    </a>
+  </section>
+
+  <footer>Made with care by @raashikaaaaaa</footer>
+
+</div>
+</body>
+</html>
